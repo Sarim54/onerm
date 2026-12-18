@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>One-Rep Max Estimator</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Georgia, serif;
+      background: #1f2a37;
+      color: #e8edf2;
+    }
+    header {
+      background: #111a24;
+      padding: 24px 16px;
+      text-align: center;
+      border-bottom: 4px solid #f0a500;
+    }
+    header h1 { margin: 0; font-size: 28px; letter-spacing: 1px; }
+    header p { margin: 8px 0 0 0; color: #9fb0c0; }
+
+    main { max-width: 420px; margin: 30px auto; padding: 0 16px; }
+    .card { background: #2b3a4a; border-radius: 10px; padding: 20px; }
+    label { display: block; margin-bottom: 4px; font-size: 14px; color: #9fb0c0; }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 16px;
+      border: 2px solid #3d4f62;
+      border-radius: 6px;
+      background: #1f2a37;
+      color: #e8edf2;
+      font-size: 16px;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 6px;
+      background: #f0a500;
+      color: #111a24;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover { background: #ffbe2e; }
+
+    #answer {
+      margin-top: 20px;
+      padding: 14px;
+      border-radius: 6px;
+      background: #1f2a37;
+      min-height: 24px;
+      text-align: center;
+      font-size: 18px;
+    }
+    #answer.bad { color: #ff7b7b; border: 1px solid #ff7b7b; }
+    #answer.good { color: #7bffb2; border: 1px solid #7bffb2; }
+
+    footer { text-align: center; font-size: 13px; color: #7f91a3; margin: 24px 16px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>One-Rep Max Estimator</h1>
+    <p>How heavy could you lift for just one rep?</p>
+  </header>
+
+  <main>
+    <div class="card">
+      <label for="kg">Weight you lifted (kg)</label>
+      <input id="kg" value="50">
+
+      <label for="count">Reps you managed (1 to 30)</label>
+      <input id="count" value="6">
+
+      <button id="go">Estimate my max</button>
+
+      <div id="answer">Your result will appear here.</div>
+    </div>
+  </main>
+
+  <footer>
+    Formula: weight x (1 + reps / 30). It is an estimate, not a promise.
+  </footer>
+
+  <script>
+    const kgBox = document.getElementById("kg");
+    const countBox = document.getElementById("count");
+    const answer = document.getElementById("answer");
+
+    async function estimate() {
+      answer.className = "";
+      answer.textContent = "Calculating...";
+
+      const address = "/calculate?weight=" + encodeURIComponent(kgBox.value) +
+                      "&reps=" + encodeURIComponent(countBox.value);
+
+      try {
+        const reply = await fetch(address);
+        answer.textContent = await reply.text();
+        answer.className = reply.ok ? "good" : "bad";
+      } catch (problem) {
+        answer.textContent = "Could not reach the server.";
+        answer.className = "bad";
+      }
+    }
+
+    document.getElementById("go").addEventListener("click", estimate);
+
+    // pressing Enter in either box also runs the estimate
+    [kgBox, countBox].forEach(function (box) {
+      box.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") estimate();
+      });
+    });
+  </script>
+</body>
+</html>

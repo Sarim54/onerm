@@ -1,0 +1,11 @@
+# the compiled program
+onerm
+*.o
+
+# files the tests write
+test-results.txt
+test-web-results.txt
+
+# Python and Mac clutter
+__pycache__/
+.DS_Store

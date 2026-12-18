@@ -1,0 +1,20 @@
+# This job is supposed to fail because abc is not a number so the code will exit with 1
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: onerm-bad-job
+  labels:
+    app: onerm
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+      containers:
+      - name: onerm
+        image: onerm:1.0
+        imagePullPolicy: IfNotPresent
+        args: ["abc", "5"]

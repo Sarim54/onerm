@@ -1,0 +1,32 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: onerm-job
+  labels:
+    app: onerm
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      # dont restart the program
+      restartPolicy: Never
+      # must match USER 65534 in the Dockerfile; Kubernetes refuses to run as root
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+      containers:
+      - name: onerm
+        image: onerm:1.0
+        # use the image I built locally instead of downloading one
+        imagePullPolicy: IfNotPresent
+        # 60 kg for 12 reps, should print: 60 kg x 12 reps -> estimated 1RM: 84.0 kg
+        args: ["60", "12"]
+        resources:
+          # the minimum this container needs
+          requests:
+            memory: "8Mi"
+            cpu: "25m"
+          # the most it may use
+          limits:
+            memory: "32Mi"
+            cpu: "100m"
